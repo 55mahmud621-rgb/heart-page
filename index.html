@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Heart JM</title>
+
+<!-- خط عربي -->
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 100vw;
+  height: 100vh;
+  background: radial-gradient(circle, #3b0f0f, #120404);
+  overflow: hidden;
+  font-family: 'Cairo', sans-serif;
+}
+
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* ===== الحروف J و M ===== */
+.letter {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 90px;
+  font-weight: bold;
+  color: #ff4d4d;
+  animation:
+    glow 1.5s infinite ease-in-out,
+    float 3s infinite ease-in-out;
+}
+
+.letter.left { left: 15%; }
+.letter.right { right: 15%; animation-delay: 0.7s; }
+
+@keyframes glow {
+  0% { opacity: 0.4; text-shadow: 0 0 5px #ff4d4d; }
+  50% {
+    opacity: 1;
+    text-shadow: 0 0 20px #ff4d4d, 0 0 40px #ff1a1a;
+  }
+  100% { opacity: 0.4; text-shadow: 0 0 5px #ff4d4d; }
+}
+
+@keyframes float {
+  0% { transform: translateY(-50%) translateX(0); }
+  50% { transform: translateY(-50%) translateX(12px); }
+  100% { transform: translateY(-50%) translateX(0); }
+}
+
+/* ===== النص العربي ===== */
+.text {
+  position: absolute;
+  bottom: 8%;
+  width: 100%;
+  text-align: center;
+  direction: rtl;
+  font-size: 22px;
+  font-weight: 700;
+  color: white;
+  letter-spacing: 1px;
+  white-space: pre-wrap;
+  text-shadow:
+    0 0 5px rgba(255,100,100,0.6),
+    0 0 15px rgba(255,60,60,0.6);
+  opacity: 0;
+  animation: textGlow 2.5s infinite ease-in-out;
+}
+
+@keyframes textGlow {
+  0% { text-shadow: 0 0 5px rgba(255,100,100,0.4); }
+  50% {
+    text-shadow:
+      0 0 15px rgba(255,100,100,0.9),
+      0 0 30px rgba(255,60,60,0.8);
+  }
+  100% { text-shadow: 0 0 5px rgba(255,100,100,0.4); }
+}
+
+/* ===== القلب ===== */
+canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+</style>
+</head>
+
+<body>
+
+<div class="scene">
+  <div class="letter left">J</div>
+
+  <canvas id="heart" width="300" height="300"></canvas>
+
+  <div class="letter right">M</div>
+
+  <div class="text" id="arabicText">
+بنيت لك منزلاً بين أضلعي عسى المقام يليق بالمقيم
+  </div>
+</div>
+
+<!-- 🎵 الأغنية -->
+<audio id="bgMusic" src="song.mp3" loop></audio>
+
+<script>
+/* ===== القلب النابض ===== */
+const canvas = document.getElementById("heart");
+const ctx = canvas.getContext("2d");
+let pulse = 0;
+
+function drawHeart(scale) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.translate(150, 150);
+  ctx.scale(scale, -scale);
+
+  ctx.beginPath();
+  for (let i = 0; i <= Math.PI * 2; i += 0.01) {
+    const x = 16 * Math.pow(Math.sin(i), 3);
+    const y =
+      13 * Math.cos(i) -
+      5 * Math.cos(2 * i) -
+      2 * Math.cos(3 * i) -
+      Math.cos(4 * i);
+    ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+
+  ctx.fillStyle = "rgba(255, 60, 60, 0.9)";
+  ctx.shadowColor = "#ff1a1a";
+  ctx.shadowBlur = 30;
+  ctx.fill();
+  ctx.restore();
+}
+
+function animateHeart() {
+  pulse += 0.05;
+  const scale = 9 + Math.sin(pulse) * 0.8;
+  drawHeart(scale);
+  requestAnimationFrame(animateHeart);
+}
+animateHeart();
+
+/* ===== كتابة النص حرف حرف ===== */
+const textEl = document.getElementById("arabicText");
+const fullText = textEl.textContent;
+textEl.textContent = "";
+textEl.style.opacity = 1;
+
+let index = 0;
+function typeText() {
+  if (index < fullText.length) {
+    textEl.textContent += fullText[index];
+    index++;
+    setTimeout(typeText, 90);
+  }
+}
+setTimeout(typeText, 1200);
+
+/* ===== تشغيل الأغنية (عند أول تفاعل) ===== */
+const music = document.getElementById("bgMusic");
+document.addEventListener("click", () => {
+  music.play().catch(() => {});
+}, { once: true });
+</script>
+
+</body>
+</html>
